@@ -11,6 +11,82 @@ To build anything that runs, you need your own copy of the ROM:
 |------------------|--------------------------------------------|
 | `baserom.us.z64` | `e2c4e7a905b29529b49a1619a401fe699224829b` |
 
+## Play it on a Mac (this fork)
+
+This fork is [monde-lointain/mariogolf64](https://github.com/monde-lointain/mariogolf64)
+with fixes for the PC port that upstream doesn't have yet
+([#30](https://github.com/monde-lointain/mariogolf64/issues/30),
+[#32](https://github.com/monde-lointain/mariogolf64/pull/32)):
+
+- The course select's floating course icons are back.
+- The game no longer crashes when you return to the course select after a
+  round. That crash came from the tournament trophies, which also show now.
+
+To build and play the port on a Mac:
+
+1.  Install Apple's Command Line Tools and [Homebrew](https://brew.sh), and
+    then the port's packages:
+
+    ```sh
+    xcode-select --install
+    brew install cmake ninja glslang spirv-cross libusb
+    ```
+
+    The build needs CMake 3.30 or later. If you already had an older one,
+    run `brew upgrade cmake`.
+
+1.  Clone this fork and copy your ROM into it:
+
+    ```sh
+    git clone https://github.com/northernroutes/mariogolf64.git
+    cd mariogolf64
+    cp /path/to/your/rom.z64 baserom.us.z64
+    ```
+
+1.  Build and test the port. The first build downloads SDL and takes a
+    few minutes:
+
+    ```sh
+    cmake --workflow --preset macos
+    ```
+
+1.  Play:
+
+    ```sh
+    build/pc/macos/port/src/mariogolf64 baserom.us.z64
+    ```
+
+    The keyboard's default controls are X for A, C for B, Z for Z, Return
+    for Start, and the arrow keys for the stick. A gamepad works too.
+
+1.  **If the game runs in slow motion**, quit it, and then set this line in
+    `~/Library/Application Support/mariogolf64/mariogolf64/config.ini`:
+
+    ```ini
+    present = immediate
+    ```
+
+    macOS can't present frames the way that the default asks, and the
+    fallback stalls the game
+    ([#31](https://github.com/monde-lointain/mariogolf64/issues/31)). The
+    game rewrites the file when it quits, so edit it while the game is
+    closed.
+
+1.  Optionally, make a double-clickable app,
+    `~/Applications/Mario Golf 64.app`:
+
+    ```sh
+    port/macos/make-app.sh
+    ```
+
+    The script copies your ROM into the game's data folder, so the app
+    finds it. Run the script again after each rebuild. The app logs to
+    `~/Library/Logs/mariogolf64.log`.
+
+For more about building on a Mac, including the matching ROM, see
+[Build on macOS](docs/building/macos.md). For the port's settings, see
+[`port/README.md`](port/README.md).
+
 ![A map of the code by source file, with every box green: 100% matched, 2,040 of 2,040 functions](docs/images/progress-map.svg)
 
 ![A chart of the matched code, which rises from 0% on October 21, 2026 to 100% on November 14, 2026](docs/images/progress-history.svg)
